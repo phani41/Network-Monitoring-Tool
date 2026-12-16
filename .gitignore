@@ -1,0 +1,23 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and editor metadata
+.vscode/
+.idea/
+*.swp
+
+# Exported monitoring data and logs
+*.csv
+*.log
+
+# Test and coverage caches
+.pytest_cache/
+.coverage
+htmlcov/

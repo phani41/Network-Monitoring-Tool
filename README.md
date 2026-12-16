@@ -1,101 +1,330 @@
-<div align="center">
-  <img src="src/banner.png" alt="Networking Projects Portfolio Banner" width="100%" />
+# Real-Time Network Monitoring Tool
 
-  <h1>🌐 Networking Projects Portfolio</h1>
-
-  <p>
-    <strong>A hands-on collection of projects to master Computer Networking from Layer 1 to Layer 7.</strong>
-  </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/Networking-blue?style=for-the-badge" alt="Networking" />
-    <img src="https://img.shields.io/badge/Cybersecurity-red?style=for-the-badge" alt="Cybersecurity" />
-    <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python Tools" />
-    <img src="https://img.shields.io/badge/TCP%2FIP-green?style=for-the-badge" alt="TCP/IP" />
-    <img src="https://img.shields.io/badge/Ethical%20Hacking-black?style=for-the-badge" alt="Ethical Hacking" />
-  </p>
-</div>
-
-<br />
-
-## 📖 Overview
-
-This repository contains **hands-on projects** designed to help you master **Computer Networking** by building real tools. Instead of just reading about protocols, you will implement them to understand how everything works at a fundamental level—from raw Ethernet frames to DNS queries.
+A lightweight, cross-platform desktop network monitoring dashboard built with **Python**, **psutil**, and **Tkinter**.
 
 ---
 
-## 🎯 Learning Objectives
+## Project Overview
 
-- 🧠 **Master Networking Models**: Internalize the OSI & TCP/IP models through practical implementation.
-- 📦 **Understand Packet Flow**: See exactly how packets move, from Layer 2 up to Layer 7.
-- 🛠️ **Build Real Tools**: Get comfortable with socket programming, protocol parsing, and traffic analysis.
-- 🛡️ **Cybersecurity Fundamentals**: Apply core networking concepts essential for ethical hacking, DevOps, and cloud infrastructure.
+The **Real-Time Network Monitoring Tool** reads operating-system network interface statistics and presents real-time upload/download throughput, packet rates, cumulative traffic totals, interface metadata, and live bandwidth graphs in a responsive desktop GUI.
 
----
-
-## 🧭 Project Roadmap
-
-Here is the structured journey through the world of networking:
-
-| #  | Project Name | Key Concepts Covered |
-|:--:|:-------------|:---------------------|
-| **01** | **[LAN Chat App](./1.%20LAN%20Chat%20App)** | TCP, UDP, Socket Programming |
-| **02** | **[Packet Sniffer](./2.%20Packet%20Sniffer)** | Ethernet Frames, IP, TCP/UDP headers |
-| **03** | **[Port Scanner](./3.%20Port%20Scanner)** | TCP Handshake, Banner Grabbing |
-| **04** | **[ARP Spoofing](./4.%20APR%20Spoofing)** | ARP Protocol, MITM, Layer 2 Networking |
-| **05** | **[DNS Spoofing](./5.%20DNS%20Spoofing)** | DNS, Cache Poisoning, DNS Queries |
-| **06** | **[Simple HTTP Proxy](./6.%20Simple%20HTTP%20Proxy)** | HTTP Parsing, Forwarding Requests |
-| **07** | **[VPN Simulator](./7.%20VPN%20Simulator)** | Tunneling, Encryption, Routing Tables |
-| **08** | **[NAT Simulator](./8.%20NAT%20Simulator)** | Private/Public IPs, Translation Tables |
-| **09** | **[Firewall Builder](./9.%20Firewall%20Builder)** | Packet Filtering, Rules, Port Blocking |
-| **10** | **[Network Monitoring Tool](./10.%20Network%20Monitoring%20Tool)** | Traffic Logging, Bandwidth Analysis |
+> **Scope & Safety Note:** This application monitors operating-system network interface counters (`psutil.net_io_counters`, `psutil.net_if_stats`, `psutil.net_if_addrs`). It is **not** a packet sniffer, does **not** use raw sockets, does **not** inspect packet payloads, and does **not** perform traffic manipulation.
 
 ---
 
-## 📈 Why This Portfolio Matters
+## Key Features
 
-Understanding networking is foundational for modern tech roles. These projects simulate real-world scenarios—from reconnaissance and packet inspection to traffic manipulation. It offers a practical way to bridge the gap between theoretical textbooks and the real-world skills needed by professionals.
-
-This repository serves both as a learning toolkit and a demonstration of applied networking fundamentals.
+- **Real-Time Throughput Monitoring (1-Second Refresh)**
+  - Live upload and download speeds displayed simultaneously in human-readable units (`B/s`, `KB/s`, `MB/s`, `GB/s`), **Mbps**, and raw bytes/sec (`B/s`).
+  - Peak upload and download speed tracking for the active session.
+- **Traffic, Packet, and Interface Error Counters**
+  - Session bytes sent/received and session packets sent/received (with live `pkt/s` rates).
+  - OS-level cumulative bytes and packets sent/received since system/NIC boot.
+  - Inbound/outbound interface error (`errin`, `errout`) and packet drop (`dropin`, `dropout`) counts.
+- **Per-Interface Selection & NIC Metadata**
+  - Monitor an aggregate view (`All Interfaces`) or select a specific physical/virtual network adapter (`Ethernet`, `Wi-Fi`, `eth0`, `wlan0`, VPN, loopback, etc.).
+  - Refresh interface list on demand and inspect link status (`UP`/`DOWN`), link speed (`Mbps`), MTU (`bytes`), IPv4 address, and MAC address.
+- **Live Bandwidth Graph**
+  - Built-in Tkinter `Canvas` time-series chart displaying the last 60 seconds of upload and download throughput with auto-scaling Y-axis labels.
+- **Resilient & Thread-Safe Architecture**
+  - Background polling thread communicates with the Tkinter UI thread exclusively through a thread-safe `queue.Queue` and `root.after()`.
+  - Handles disconnected links (`DOWN`), missing/unplugged interfaces (`Interface Unavailable`), zero counters, and OS counter resets without crashing or producing negative spikes.
+  - Clean `Stop`, `Reset Stats`, monitoring duration timer (`HH:MM:SS`), status indicator dot, timestamped Event Log, and graceful window shutdown.
+- **CSV Statistics Export**
+  - Export recorded session telemetry to UTF-8 CSV files for reporting or post-analysis.
 
 ---
 
-## 🐳 Running with Docker (Web Desktop)
+## Technologies Used
 
-Since many of these projects use graphical interfaces (Tkinter), this repository includes a **Docker Web Desktop** environment. This allows you to run all tools safely within a contained virtual desktop via your web browser.
+| Component | Technology | Purpose |
+| :--- | :--- | :--- |
+| Language | Python 3.9+ | Core application and modular architecture |
+| System Telemetry | `psutil` | Cross-platform NIC I/O counters, link state, and addresses |
+| Desktop GUI & Charting | `tkinter` / `ttk` / `Canvas` | Dashboard layout and lightweight 60-second live graph |
+| Concurrency | `threading`, `queue` | Non-blocking 1s polling and thread-safe UI updates |
+| Data Export & Logging | `csv`, `logging` | Session CSV export and structured diagnostic logs |
+| Testing | `unittest` | Unit tests for counter math, formatting, export, and UI |
 
-### Prerequisites
-- [Docker](https://www.docker.com/) and [Docker Compose](https://docs.docker.com/compose/)
+---
 
-### Quick Start
+## Networking Concepts Demonstrated
 
-1. Start the container in the background:
-   ```bash
-   docker-compose up -d
-   ```
-2. Open your web browser and navigate to:
-   **[http://localhost:6080](http://localhost:6080)**
-3. You will see a full Linux desktop interface! Open the `LXTerminal` from the start menu.
-4. Navigate to the project directory:
-   ```bash
-   cd /root/Networking-Projects
-   ```
-5. Run any tool using Python 3. For example:
-   ```bash
-   python3 "10. Network Monitoring Tool/realtime_monitor.py"
-   ```
+- **OSI Layer 1 / Layer 2 Interface Attributes:** Link operational state (`UP`/`DOWN`), negotiated link speed (`Mbps`), Maximum Transmission Unit (MTU), and MAC addressing.
+- **OSI Layer 3 Addressing:** IPv4 interface address discovery (`AF_INET`).
+- **Bytes vs. Bits Throughput Units:** Distinguishing storage/byte rates (`KB/s`, `MB/s`, binary base-1024) from network bandwidth rates (`Mbps`, decimal base-$10^6$ bits/sec).
+- **Cumulative Monotonic Counters vs. Sampled Rates:** Understanding how OS kernels expose monotonically increasing byte/packet counters and deriving instantaneous throughput rates across time intervals.
+- **Interface Health Indicators:** Observing receive/transmit errors (`errin`, `errout`) and dropped packets (`dropin`, `dropout`) reported by the NIC driver/OS stack.
 
-To stop the container, run:
-```bash
-docker-compose down
+---
+
+## Architecture Diagram
+
+```text
++-----------------------------------+
+|      Operating System / NIC       |
+|  (net_io_counters, net_if_stats,  |
+|   net_if_addrs via psutil)        |
++-----------------+-----------------+
+                  |
+                  v
++-----------------------------------+
+|      PsutilNetworkProvider        |
+|  (network_monitor/monitor.py)     |
++-----------------+-----------------+
+                  |
+                  v
++-----------------------------------+
+|       NetworkMonitorEngine        |
+|  - Background polling thread (1s) |
+|  - Monotonic clock delta math     |
+|  - Session totals & peak tracking |
+|  - Disconnection / reset handling |
++--------+-----------------+--------+
+         |                 |
+         v                 v
++----------------+   +--------------------+
+|  queue.Queue   |   |  Sample History    |
+| (thread-safe)  |   | (bounded deque)    |
++--------+-------+   +---------+----------+
+         |                     |
+         v (root.after poll)   v
++--------------------+  +-----------------+
+| NetworkMonitorApp  |  | CSV Exporter    |
+| & BandwidthGraph   |  | (exporter.py)   |
+| (Tkinter main loop)|  +-----------------+
++--------------------+
 ```
 
 ---
 
-## ⚠️ Disclaimer
+## How Bandwidth Is Calculated
 
-All tools, techniques, and code presented in this repository are intended strictly for **educational and authorized use**. Do not attempt to apply these tools or methods on live networks or systems without **explicit, written permission**.
+Operating systems expose **cumulative counters** (total bytes and packets transferred since boot or interface initialization), not instantaneous speeds. To compute throughput over each refresh interval:
+
+1. Capture counter snapshot $C_1$ at monotonic timestamp $t_1$ (`time.monotonic()`).
+2. Wait ~1 second (`interval_seconds = 1.0`) and capture snapshot $C_2$ at monotonic timestamp $t_2$.
+3. Compute elapsed time and non-negative counter deltas:
+
+$$\Delta t = t_2 - t_1$$
+
+$$\Delta \text{bytes\_sent} = \max(0,\ C_2.\text{bytes\_sent} - C_1.\text{bytes\_sent})$$
+
+$$\Delta \text{bytes\_recv} = \max(0,\ C_2.\text{bytes\_recv} - C_1.\text{bytes\_recv})$$
+
+4. Compute throughput in bytes per second (`B/s`) and megabits per second (`Mbps`):
+
+$$\text{Upload (B/s)} = \frac{\Delta \text{bytes\_sent}}{\Delta t}, \qquad \text{Download (B/s)} = \frac{\Delta \text{bytes\_recv}}{\Delta t}$$
+
+$$\text{Mbps} = \frac{\text{Bytes/sec} \times 8}{1{,}000{,}000}$$
+
+5. Human-readable byte rates (`KB/s`, `MB/s`, `GB/s`) scale bytes/sec using binary powers of `1024`, while bit rates (`Mbps`) use the networking standard of `1,000,000` bits per megabit.
+6. Using `time.monotonic()` avoids negative intervals if the system clock changes, and clamping deltas with `max(0, ...)` prevents negative throughput spikes if an interface driver resets its counters.
 
 ---
 
-## Built by AAKASH
+## Project Directory Structure
+
+```text
+Network-Monitoring-Tool/
+├── network_monitor/
+│   ├── __init__.py        # Package exports and NullHandler logging setup
+│   ├── exporter.py        # UTF-8 CSV export logic
+│   ├── formatting.py      # Byte/speed/Mbps/packet-rate/duration formatters
+│   ├── models.py          # InterfaceInfo, CounterReading, TrafficSample dataclasses
+│   ├── monitor.py         # PsutilNetworkProvider and NetworkMonitorEngine
+│   └── ui.py              # Thread-safe Tkinter dashboard and BandwidthGraph Canvas
+├── tests/
+│   ├── __init__.py
+│   ├── test_exporter.py   # CSV export tests
+│   ├── test_formatting.py # Unit scaling and formatting tests
+│   ├── test_monitor.py    # Counter math, disconnection, reset, thread, and psutil tests
+│   └── test_ui.py         # Headless Tkinter dashboard verification tests
+├── .gitignore
+├── LICENSE
+├── README.md
+├── realtime_monitor.py    # Application entry point
+└── requirements.txt       # Python dependencies (psutil)
+```
+
+---
+
+## Installation Requirements
+
+- **Python:** 3.9 or higher (tested on Python 3.11)
+- **Python package:** `psutil >= 5.9.0` (listed in `requirements.txt`)
+- **GUI toolkit:** `tkinter` (included with standard Windows Python installers; may require a system package on minimal Linux distributions)
+- **Permissions:** No administrator or `root` privileges required
+
+---
+
+## Setup Instructions for Windows
+
+Open **PowerShell** or **Command Prompt** inside the project directory:
+
+```powershell
+git clone https://github.com/phani41/Network-Monitoring-Tool.git
+cd Network-Monitoring-Tool
+
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+
+pip install -r requirements.txt
+```
+
+> **Note:** On Windows, ensure you did not uncheck `tcl/tk and IDLE` during Python installation.
+
+---
+
+## Setup Instructions for Linux
+
+1. Install Python 3, `venv`, and Tkinter for your distribution:
+
+   - **Ubuntu / Debian:**
+     ```bash
+     sudo apt update
+     sudo apt install -y python3 python3-venv python3-pip python3-tk
+     ```
+   - **Fedora / RHEL:**
+     ```bash
+     sudo dnf install -y python3 python3-tkinter
+     ```
+   - **Arch Linux:**
+     ```bash
+     sudo pacman -S python tk
+     ```
+
+2. Clone the repository, create a virtual environment, and install dependencies:
+
+   ```bash
+   git clone https://github.com/phani41/Network-Monitoring-Tool.git
+   cd Network-Monitoring-Tool
+
+   python3 -m venv .venv
+   source .venv/bin/activate
+
+   pip install -r requirements.txt
+   ```
+
+---
+
+## How to Run the Application
+
+With your virtual environment activated:
+
+```bash
+python realtime_monitor.py
+```
+
+To run the automated test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+---
+
+## Dashboard Feature Explanations
+
+1. **Control Bar**
+   - **Interface Dropdown & Refresh:** Select `All Interfaces` (aggregate system counters) or a specific NIC; click **Refresh** after connecting/disconnecting adapters (e.g., VPN or USB Ethernet).
+   - **Start / Stop:** Starts or pauses the 1-second background counter polling thread.
+   - **Reset Stats:** Clears session traffic totals, peak rates, duration timer, and graph history back to zero.
+   - **Export CSV:** Saves all recorded session samples to a CSV file (enabled once at least one sample is recorded).
+   - **Status Indicator, Duration, Samples:** Color-coded status dot (`Stopped`, `Monitoring`, `Interface Down (Disconnected)`, `Interface Unavailable`), elapsed session time (`HH:MM:SS`), and total recorded samples.
+2. **Network Interface Information**
+   - Shows `Link Status` (`UP` / `DOWN` / `Aggregate`), `Link Speed` (`Mbps` or `N/A`), `MTU`, `IPv4 Address`, and `MAC Address` for the selected interface.
+3. **Real-Time Throughput & Traffic Counters**
+   - Displays live `Upload Speed` and `Download Speed` in scaled units, `Mbps`, and `B/s`, alongside peak speeds, session totals, packet rates (`pkt/s`), OS cumulative totals, and NIC errors/drops.
+4. **Live Bandwidth Graph**
+   - Plots the most recent 60 seconds of download (blue) and upload (green) throughput with automatic vertical scaling.
+5. **Event Log**
+   - Displays timestamped operational events (start, stop, interface selection, link down/up transitions, unavailable NIC warnings, resets, and CSV exports).
+
+---
+
+## Example Output
+
+### Sample Dashboard Readings
+
+```text
+Interface:       Wi-Fi
+Link Status:     UP       Link Speed: 866 Mbps   MTU: 1500 B
+IPv4 Address:    192.168.1.24                     MAC Address: 60-18-95-3F-E4-8D
+
+Upload Speed:    125.0 KB/s  (1.02 Mbps)  [128,000 B/s]
+Download Speed:  2.40 MB/s   (20.13 Mbps) [2,516,582 B/s]
+Peak Upload:     340.5 KB/s  (2.79 Mbps)
+Peak Download:   4.12 MB/s   (34.56 Mbps)
+
+Session Sent:    4.85 MB     (5,420 pkts | 95.0 pkt/s)
+Session Recv:    78.12 MB    (58,910 pkts | 1,640 pkt/s)
+Errors / Drops:  In: 0 err / 0 drop | Out: 0 err / 0 drop
+```
+
+### Sample CSV Export
+
+```csv
+timestamp,elapsed_seconds,interface_name,status,interface_up,interface_available,upload_bytes_per_sec,download_bytes_per_sec,upload_mbps,download_mbps,packets_sent_per_sec,packets_recv_per_sec,session_bytes_sent,session_bytes_recv,session_packets_sent,session_packets_recv,os_total_bytes_sent,os_total_bytes_recv,os_total_packets_sent,os_total_packets_recv,errors_in,errors_out,drops_in,drops_out,peak_upload_bytes_per_sec,peak_download_bytes_per_sec
+2026-12-16T15:35:10,5.00,Wi-Fi,Monitoring,True,True,125000.00,250000.00,1.0000,2.0000,100.00,200.00,500000,1000000,400,800,10000000,20000000,5000,9000,0,0,0,0,125000.00,250000.00
+```
+
+---
+
+## Screenshots
+
+> Replace the placeholders below with actual screenshots captured from your local desktop environment after running `python realtime_monitor.py`.
+
+### Main Monitoring Dashboard
+```text
+[ Placeholder: screenshots/dashboard_overview.png ]
+Capture showing active interface selection, live upload/download throughput,
+60-second dual-line bandwidth graph, and timestamped Event Log.
+```
+
+### Interface Selection & Disconnected NIC Handling
+```text
+[ Placeholder: screenshots/interface_details.png ]
+Capture showing Network Interface Information strip (UP/DOWN, Link Speed, MTU,
+IPv4, MAC) and status indicator transitioning cleanly for an inactive adapter.
+```
+
+---
+
+## Troubleshooting
+
+| Issue | Cause | Resolution |
+| :--- | :--- | :--- |
+| `ModuleNotFoundError: No module named 'psutil'` | Dependency not installed in active Python environment | Activate your virtual environment and run `pip install -r requirements.txt`. |
+| `ModuleNotFoundError: No module named '_tkinter'` (Linux) | Tk GUI bindings not installed with system Python | Install `python3-tk` (Debian/Ubuntu), `python3-tkinter` (Fedora), or `tk` (Arch). |
+| `TclError: no display name and no $DISPLAY environment variable` | Running over headless SSH without X11/Wayland display | Run inside a desktop session, enable X11 forwarding (`ssh -X`), or use `xvfb-run`. |
+| Link Speed shows `N/A` or `0 Mbps` | Interface is `DOWN`, virtual/loopback, or driver does not report speed | Normal for disconnected NICs, VPN tunnels, or loopback adapters. |
+| No traffic spike when clicking `Start` | First sample establishes the counter baseline | Throughput is calculated starting on the next 1-second tick (`Δt ≈ 1s`). |
+
+---
+
+## Limitations
+
+- **OS-Level Aggregate Only:** Reports counters per network interface (`psutil`) rather than per process, PID, port, or application protocol.
+- **No Packet Inspection:** Does not capture packets, decode headers, or inspect payloads.
+- **Polling Interval Resolution:** Samples once per second; sub-second micro-bursts are averaged across the 1-second interval.
+- **GUI Environment Required:** Tkinter requires a graphical desktop environment (Windows, macOS, or Linux X11/Wayland).
+- **In-Memory Sample Buffer:** Session sample history used for CSV export is capped at `86,400` samples (24 hours at 1 sample/sec) to bound memory usage during long runs.
+
+---
+
+## Future Improvements
+
+- Configurable polling interval (e.g., `0.5s`, `1s`, `2s`, `5s`).
+- Optional visual/audio threshold alerts when throughput or error/drop rates exceed limits.
+- Dark/light theme toggle for the dashboard.
+- Optional JSON export or rolling auto-save log file for long-term baselining.
+
+---
+
+## License and Attribution
+
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for full terms.
+
+- **Original Project & License Attribution:** Copyright (c) 2025 Aakash G (from the original `Network Monitoring Tool` project).
+- **Enhanced & Maintained Repository:** [phani41/Network-Monitoring-Tool](https://github.com/phani41/Network-Monitoring-Tool).
