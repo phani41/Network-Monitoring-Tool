@@ -326,5 +326,4 @@ IPv4, MAC) and status indicator transitioning cleanly for an inactive adapter.
 
 This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for full terms.
 
-- **Original Project & License Attribution:** Copyright (c) 2025 Aakash G (from the original `Network Monitoring Tool` project).
 - **Enhanced & Maintained Repository:** [phani41/Network-Monitoring-Tool](https://github.com/phani41/Network-Monitoring-Tool).
